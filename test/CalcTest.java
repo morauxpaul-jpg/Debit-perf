@@ -33,6 +33,11 @@ public class CalcTest {
     eq("poche suivante 250",Calc.nextBag(250),500); eq("poche suivante 1000",Calc.nextBag(1000),50);
     eq("poche perso 300 -> 500",Calc.nextBag(300),500);
     eq("perfuseur perso 20+",Calc.stepFactor(20,1),21); eq("perfuseur min",Calc.stepFactor(1,-1),1);
+    Calc g=new Calc(); g.bag=500; g.add=0; g.durMin=240; g.factor=20;
+    g.setGtt(30); eq("30 gtt/min x20 -> 90 ml/h",g.mlh(),90); eq("30 gtt/min -> duree 500 ml",g.durMin,500*60/90.0);
+    eq("gtt/min relu",g.gtt(),30);
+    g.factor=60; g.setGtt(30); eq("30 gtt/min x60 -> 30 ml/h",g.mlh(),30);
+    eq("gtt 41,7+ -> 42",Calc.stepGtt(41.7,1),42); eq("gtt 42- -> 41",Calc.stepGtt(42,-1),41); eq("gtt min",Calc.stepGtt(1,-1),1);
     System.out.println(fails==0?"TOUS LES TESTS PASSENT":fails+" ECHEC(S)"); System.exit(fails);
   }
 }

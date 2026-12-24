@@ -32,9 +32,11 @@ sans elle, une mise à jour ne peut pas s'installer par-dessus la version exista
 Le même APK s'installe sur le téléphone : ouvrir `DebitPerf.apk` depuis les téléchargements,
 autoriser « Installer des applis inconnues » pour l'appli qui l'ouvre (Fichiers ou Chrome), puis Installer.
 
-## Installer sur la montre
-1. Montre : Paramètres → À propos de la montre → Logiciel → toucher 5 fois « Version du logiciel ».
-2. Options de développement : activer « Débogage ADB » et « Débogage via Wi-Fi ».
-3. PC (Android SDK Platform-Tools) : `adb pair <ip:port> <code>`, `adb connect <ip:port>`, `adb install DebitPerf.apk`.
-
-Aide au calcul : la prescription et le nombre de gouttes/ml indiqué sur l'emballage du perfuseur font foi.
+## Installer sur la montre (Galaxy Watch, sans PC)
+L'app Claude n'est pas nécessaire sur la montre : Débit Perf est une app à part.
+1. Montre : Paramètres → À propos de la montre → Informations sur le logiciel → toucher 5 fois « Version du logiciel ».
+2. Montre : Paramètres → Options de développement → activer « Débogage ADB » puis « Débogage sans fil »,
+   puis « Associer un nouvel appareil » : la montre affiche une adresse (ex. 192.168.1.20:37000) et un code à 6 chiffres.
+3. Téléphone (même Wi-Fi) : installer l'app « Bugjaeger » depuis le Play Store, choisir l'association par code,
+   saisir l'adresse et le code (le code expire vite), puis se connecter et installer `DebitPerf.apk`.
+Avec un PC : `adb pair <ip:port> <code>`, `adb connect <ip:port>`, `adb install DebitPerf.apk`.

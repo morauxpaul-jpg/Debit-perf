@@ -52,6 +52,7 @@ public class DripView extends View {
     boolean unitMlh = false;
     int feedback = 0;          // index dans FEEDBACK
     int sel = 0;               // ligne choisie dans les réglages
+    boolean rateGtt = false;   // ligne Débit affichée en gouttes/min
 
     // Animation
     long t0 = SystemClock.uptimeMillis();
@@ -93,6 +94,7 @@ public class DripView extends View {
         c.factor = prefs.getInt("factor", 20);
         unitMlh = prefs.getBoolean("unitMlh", false);
         feedback = prefs.getInt("feedback", 0);
+        rateGtt = prefs.getBoolean("rateGtt", false);
         vibrator = ctx.getSystemService(Vibrator.class);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -107,6 +109,7 @@ public class DripView extends View {
                 .putInt("factor", c.factor)
                 .putBoolean("unitMlh", unitMlh)
                 .putInt("feedback", feedback)
+                .putBoolean("rateGtt", rateGtt)
                 .apply();
     }
 
@@ -326,7 +329,7 @@ public class DripView extends View {
                 Math.round(c.bag) + " ml",
                 (c.add > 0 ? "+" : "") + Math.round(c.add) + " ml",
                 Calc.duration(c.durMin),
-                Calc.num(c.mlh()) + " ml/h",
+                rateGtt ? Calc.num(c.gtt()) + " gtt/min" : Calc.num(c.mlh()) + " ml/h",
                 c.factor + " gtt/ml"
         };
         for (int i = 0; i < NROWS; i++) {
@@ -345,8 +348,8 @@ public class DripView extends View {
             text(cv, ROWS[i], 0.16f, base, 0.037f, i == sel ? FLUID : MUTED, bodyFace, Paint.Align.LEFT);
             text(cv, vals[i], 0.84f, base + 0.003f, 0.05f, FG, numFace, Paint.Align.RIGHT);
         }
-        String hint = sel == 0 ? "touchez Poche : taille suivante" : sel == 4 ? "touchez : 20 · 60 · 15 · 10" : "";
-        text(cv, "= " + Calc.num(c.gtt()) + " gtt/min · " + Math.round(c.volume()) + " ml", 0.5f, 0.74f, 0.042f, FLUID, numFace, Paint.Align.CENTER);
+        String hint = sel == 0 ? "touchez Poche : taille suivante" : sel == 3 ? "touchez Débit : ml/h ↔ gtt/min" : sel == 4 ? "touchez : 20 · 60 · 15 · 10" : "";
+        text(cv, "= " + (rateGtt ? Calc.num(c.mlh()) + " ml/h" : Calc.num(c.gtt()) + " gtt/min") + " · " + Math.round(c.volume()) + " ml", 0.5f, 0.74f, 0.042f, FLUID, numFace, Paint.Align.CENTER);
         if (!hint.isEmpty()) text(cv, hint, 0.5f, 0.775f, 0.03f, MUTED, bodyFace, Paint.Align.CENTER);
         button(cv, 0.29f, 0.845f, "−", false);
         button(cv, 0.50f, 0.895f, "OK", true);
@@ -432,7 +435,10 @@ public class DripView extends View {
             case 0: c.bag = Calc.stepVolume(c.bag, dir); break;
             case 1: c.add = Calc.stepAdd(c.add, dir); break;
             case 2: c.durMin = Calc.stepDuration(c.durMin, dir); break;
-            case 3: c.setMlh(Calc.stepRate(c.mlh(), dir)); break;
+            case 3:
+                if (rateGtt) c.setGtt(Calc.stepGtt(c.gtt(), dir));
+                else c.setMlh(Calc.stepRate(c.mlh(), dir));
+                break;
             default: c.factor = Calc.stepFactor(c.factor, dir); break;
         }
         updatePeriod();
@@ -470,6 +476,7 @@ public class DripView extends View {
                     if (y >= Y(top) && y <= Y(top + ROW_H) && x >= X(0.1f) && x <= X(0.9f)) {
                         // ligne déjà choisie : un tap passe à la valeur classique suivante
                         if (sel == i && i == 0) { c.bag = Calc.nextBag(c.bag); updatePeriod(); }
+                        if (sel == i && i == 3) { rateGtt = !rateGtt; }
                         if (sel == i && i == 4) { c.factor = Calc.nextFactor(c.factor, 1); updatePeriod(); }
                         sel = i;
                         invalidate();

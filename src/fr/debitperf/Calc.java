@@ -62,6 +62,16 @@ public final class Calc {
         return clamp(snap(r, step, dir), 1, 999);
     }
 
+    /** Fixe le débit en gouttes/min : ml/h = gtt/min × 60 / gouttes par ml, puis la durée est recalculée. */
+    public void setGtt(double g) {
+        if (g > 0 && factor > 0) setMlh(g * 60.0 / factor);
+    }
+
+    /** Gouttes/min, de 1 en 1. */
+    public static double stepGtt(double g, int dir) {
+        return clamp(snap(g, 1, dir), 1, 300);
+    }
+
     public static double stepAdd(double a, int dir) {
         double step = (dir > 0 ? a < 50 : a <= 50) ? 5 : 10;
         return clamp(snap(a, step, dir), 0, 1000);
